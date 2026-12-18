@@ -1,26 +1,137 @@
-isation.');
+function topic5(){
+ const p=deckBase('Topic 5 - Introduction to Machine Learning');
+ titleSlide(p,5,'Introduction to Machine Learning','Supervised and unsupervised learning, model training and evaluation');
+ bulletSlide(p,'Learning outcomes',['Explain where Machine Learning fits within AI.','Distinguish features, targets and common ML task types.','Describe training, validation, testing and generalisation.','Explain decision trees and K-means at an introductory level.','Interpret accuracy, precision, recall and simple regression error.']);
+ compareSlide(p,'Programming with explicit rules and learning from examples',{title:'Traditional rule-based program',points:['Developer writes the rules','Data + rules → output','Works well when rules are explicit and stable'],accent:C.blue},{title:'Machine Learning',points:['Algorithm learns patterns from examples','Training data → model','Useful when rules are difficult to specify directly'],accent:C.teal});
+ cardsSlide(p,'Features and target',[
+  {title:'Features',body:'Input variables used by the model, such as attendance, coursework and study hours.'},{title:'Target',body:'The outcome the model should predict, such as final score or pass/fail.'},{title:'Example row',body:'Attendance 92%, coursework 78, study hours 8 → final score 82.'}
+ ]);
+ processSlide(p,'From learning algorithm to trained model',[
+ {title:'Training data',body:'Historical examples with features and targets'},{title:'Learning algorithm',body:'Estimates useful parameters or structure'},{title:'Trained model',body:'Stores the learned relationship'},{title:'Inference',body:'Applies it to new inputs'}
+ ],'The algorithm is the procedure; the trained model is the result of fitting.');
+ cardsSlide(p,'Parameters, hyperparameters and inference',[
+ {title:'Parameter',body:'Learned from data: e.g. slope and intercept of a fitted line.'},{title:'Hyperparameter',body:'Chosen before fitting or tuned with validation: e.g. tree depth or K.'},{title:'Inference',body:'Use the trained model to predict a new observation.'}
+ ]);
+ exampleTableSlide(p,'Training examples: marks and study hours',['Study hours (x)','Observed marks (y)'],[['2','43'],['4','51'],['6','59'],['8','67'],['10','75']],['These fictional examples follow the relationship y = 35 + 4x.']);
+ cardsSlide(p,'Supervised and unsupervised learning',[
+  {title:'Supervised learning',body:'Training examples include known targets. Used for regression and classification.'},{title:'Unsupervised learning',body:'No target labels are supplied. The algorithm searches for structure such as clusters.'}
+ ]);
+ cardsSlide(p,'Three major learning paradigms',[
+ {title:'Supervised',body:'Learn from examples with known targets. Predict marks or disease class.'},{title:'Unsupervised',body:'Discover structure without target labels. Group similar farms.'},{title:'Reinforcement',body:'Learn actions through interaction and rewards. A game-playing agent.'}
+ ]);
+ compareSlide(p,'Additional learning paradigms',{title:'Semi-supervised',points:['Small labelled dataset','Larger unlabelled dataset','Useful when annotation is costly'],accent:C.blue},{title:'Self-supervised',points:['Construct targets from the data itself','Predict missing or subsequent words','Common in large-scale language modelling'],accent:C.teal});
+ cardsSlide(p,'Three common Machine Learning tasks',[
+  {title:'Regression',body:'Predict a number. Example: final score.'},{title:'Classification',body:'Predict a category. Example: Pass/Fail.'},{title:'Clustering',body:'Discover groups without predefined labels. Example: study profiles.'}
+ ]);
+ exampleTableSlide(p,'One dataset, different ML tasks',['Attendance','Coursework','Study hours','Final score','Pass label'],[['92','78','8','82','Pass'],['55','45','3','48','Fail'],['80','72','6','76','Pass'],['61','58','4','59','Pass']],['Regression target: final score.','Classification target: pass label.','Clustering can use the feature columns without a target.']);
+ processSlide(p,'What happens during training',[
+  {title:'Examples',body:'Input features and targets'},{title:'Model',body:'Makes initial predictions'},{title:'Error',body:'Compare predictions with truth'},{title:'Update',body:'Adjust parameters or structure'},{title:'Repeat',body:'Reduce the training objective'}
+ ]);
+ cardsSlide(p,'Loss and optimisation',[
+ {title:'Loss',body:'Measures disagreement between the prediction and training target.'},{title:'Objective',body:'Combine errors across examples; choose parameters that reduce the objective.'},{title:'Optimisation',body:'Some models use direct solutions; others iteratively update parameters.'}
+ ]);
+ exampleTableSlide(p,'Squared-error loss: a worked example',['Actual','Initial prediction','Initial squared error','Improved prediction','New squared error'],[['60','50','100','58','4'],['70','65','25','69','1']],['Initial MSE = (100 + 25)/2 = 62.5 marks²','Improved MSE = (4 + 1)/2 = 2.5 marks²']);
+ cardsSlide(p,'Gradient descent and learning rate',[
+ {title:'Update rule',body:'New parameter = old parameter − learning rate × gradient.'},{title:'Learning rate',body:'Very large steps may overshoot. Very small steps can make learning slow.'},{title:'Iteration and epoch',body:'One update is an iteration. An epoch is one pass through the training examples, when applicable.'}
+ ],'Not every learning algorithm uses gradient descent or epochs.');
+ processSlide(p,'The complete Machine Learning lifecycle',[
+ {title:'Problem',body:'Define the prediction or discovery task'},{title:'Data',body:'Collect, explore and select variables'},{title:'Split',body:'Keep evaluation records independent'},{title:'Fit',body:'Train and validate candidate models'},{title:'Test',body:'Evaluate final model once'},{title:'Use',body:'Deploy and monitor'}
+ ]);
+ processSlide(p,'Train, validation and test data',[
+  {title:'Training set',body:'Used to learn the model'},{title:'Validation set',body:'Used to tune choices and compare versions'},{title:'Test set',body:'Held back for final evaluation on unseen data'}
+ ],'Keeping evaluation data separate provides a more honest estimate of generalisation.');
+ compareSlide(p,'Data leakage and data splitting',{title:'Leakage: invalid evaluation',points:['Using final marks to predict pass/fail before an exam','Fitting scaling on the full dataset','Repeatedly tuning on the test set'],accent:C.red,fill:C.paleRed},{title:'Independent evaluation',points:['Use features available at prediction time','Fit preprocessing only on training data','Select with validation; test at the end'],accent:C.green,fill:C.paleGreen});
+ sectionSlide(p,'Linear regression','A supervised learning algorithm estimates a numerical relationship from labelled examples and predicts new values.');
+ {const s=p.addSlide('CONTENT');addTitle(s,'Simple linear regression: fitted line','Synthetic training observations follow a deliberately simple relationship.');
+ const x0=1.15,y0=5.8,w=6.8,h=3.7,xx=x=>x0+x/12*w,yy=y=>y0-(y-30)/60*h;
+ s.addShape('line',{x:x0,y:y0,w,h:0,line:{color:C.gray,width:1.3}});s.addShape('line',{x:x0,y:y0-h,w:0,h,line:{color:C.gray,width:1.3}});
+ for(const v of [0,2,4,6,8,10,12])addText(s,String(v),xx(v)-.15,y0+.08,.3,.22,11,C.gray,{align:'center'});
+ for(const v of [30,45,60,75,90])addText(s,String(v),x0-.5,yy(v)-.1,.36,.23,11,C.gray,{align:'right'});
+ s.addShape('line',{x:xx(0),y:yy(35),w:xx(12)-xx(0),h:yy(83)-yy(35),line:{color:C.blue,width:2.8}});
+ for(const [x,y] of [[2,43],[4,51],[6,59],[8,67],[10,75]])s.addShape('ellipse',{x:xx(x)-.085,y:yy(y)-.085,w:.17,h:.17,fill:{color:C.teal},line:{color:C.teal}});
+ addText(s,'Study hours',3.5,6.13,2.2,.3,14,C.gray,{align:'center'});addText(s,'Marks',.63,1.83,.75,.3,13,C.gray,{bold:true});
+ addText(s,'ŷ = 35 + 4x',8.3,2.18,4.15,.68,29,C.navy,{bold:true});addText(s,'Slope = 4 marks per hour\nIntercept = 35 marks at zero hours\n\n7 hours → 63 predicted marks',8.3,3.05,4.2,2.65,20,C.ink);}
+ cardsSlide(p,'How linear regression fits a model',[
+ {title:'Residual',body:'Actual value − predicted value. For actual 65 and predicted 63, residual = 2 marks.'},{title:'Least squares',body:'Choose slope and intercept to minimise the sum of squared residuals.'},{title:'Multiple regression',body:'ŷ = b + w₁x₁ + w₂x₂ + … . Several features can contribute to a prediction.'}
+ ]);
+ cardsSlide(p,'Logistic regression: predicting a class',[
+ {title:'Weighted input',body:'z = b + w₁x₁ + … . The model combines input features.'},{title:'Probability',body:'Sigmoid: p = 1/(1 + e⁻ᶻ). Output lies between 0 and 1.'},{title:'Decision',body:'For example, p = 0.72 ≥ 0.5 → Pass. Threshold choice depends on the cost of errors.'}
+ ],'Despite its name, logistic regression is commonly used for classification.');
+ {const s=p.addSlide('CONTENT');addTitle(s,'K-Nearest Neighbours (KNN)','Classify a new observation by the labels of nearby examples.');
+ const x0=1.3,y0=6.05,w=7.0,h=3.95,xx=x=>x0+x*w,yy=y=>y0-y*h;
+ s.addShape('line',{x:x0,y:y0,w,h:0,line:{color:C.gray,width:1.3}});s.addShape('line',{x:x0,y:y0-h,w:0,h,line:{color:C.gray,width:1.3}});
+ const pts=[[.18,.25,0],[.25,.29,0],[.32,.39,0],[.44,.45,0],[.48,.62,1],[.58,.52,1],[.72,.70,1],[.82,.78,1],[.89,.66,1]];
+ for(const [x,y,k] of pts)s.addShape('ellipse',{x:xx(x)-.10,y:yy(y)-.10,w:.20,h:.20,fill:{color:k?C.green:C.orange},line:{color:C.white,width:.5}});
+ const q=[.53,.49];for(const [x,y] of [pts[3],pts[4],pts[5]])s.addShape('line',{x:xx(q[0]),y:yy(q[1]),w:xx(x)-xx(q[0]),h:yy(y)-yy(q[1]),line:{color:C.gray,dash:'dash',width:1.2}});
+ s.addShape('diamond',{x:xx(q[0])-.15,y:yy(q[1])-.15,w:.30,h:.30,fill:{color:C.blue},line:{color:C.navy}});
+ addText(s,'Attendance',3.5,6.22,2.5,.3,14,C.gray,{align:'center'});addText(s,'Coursework',.8,1.8,2,.3,14,C.gray);addText(s,'● Pass',8.7,2.15,3.6,.4,22,C.green,{bold:true});addText(s,'● Fail',8.7,2.75,3.6,.4,22,C.orange,{bold:true});addText(s,'◆ New student',8.7,3.35,3.8,.4,22,C.blue,{bold:true});addText(s,'K = 3: two Pass, one Fail.\n\nPredicted class: Pass',8.7,4.1,3.85,1.6,21,C.ink,{bold:true});}
+ cardsSlide(p,'Distance and the choice of K',[
+ {title:'Euclidean distance',body:'d = √((x₁ − y₁)² + (x₂ − y₂)²). Smaller distance means greater proximity.'},{title:'Feature scaling',body:'Large numeric units can dominate distances. Fit scaling on training data.'},{title:'Choosing K',body:'Small K is sensitive to noise; very large K may blur local patterns. Tune using validation.'}
+ ]);
  sectionSlide(p,'Decision trees','A decision tree predicts by following a sequence of feature-based questions.');
- processSlide(p,'Example: a simple decision tree',[
-  {title:'Attendance >= 70%?',body:'No → Fail risk'},{title:'Coursework >= 60?',body:'Yes → continue'},{title:'Study hours >= 4?',body:'Yes → Pass'}
- ],'Real trees learn split rules from data; this is a simplified teaching example.');
+ {const s=p.addSlide('CONTENT');addTitle(s,'Example: a simple decision tree','Illustrative fixed rules, aligned with the interactive lab; real trees learn splits from data.');
+ const nodes=[{x:4.7,y:1.85,w:3.9,h:.70,t:'Attendance ≥ 80%?',f:C.paleBlue},{x:1.3,y:3.25,w:2.6,h:.75,t:'Predict Pass',f:C.paleGreen},{x:7.3,y:3.25,w:4.2,h:.75,t:'Assignment ≥ 65?',f:C.paleBlue},{x:6.0,y:5.0,w:2.6,h:.75,t:'Predict Pass',f:C.paleGreen},{x:10.0,y:5.0,w:2.6,h:.75,t:'Predict Fail',f:C.paleRed}];
+ for(const [a,b,label] of [[0,1,'Yes'],[0,2,'No'],[2,3,'Yes'],[2,4,'No']]){const A=nodes[a],B=nodes[b];s.addShape('line',{x:A.x+A.w/2,y:A.y+A.h,w:B.x+B.w/2-A.x-A.w/2,h:B.y-A.y-A.h,line:{color:C.gray,width:1.6}});addText(s,label,(A.x+A.w/2+B.x+B.w/2)/2-.3,(A.y+A.h+B.y)/2-.13,.6,.26,13,C.gray,{bold:true,align:'center'});}
+ for(const n of nodes){s.addShape('roundRect',{x:n.x,y:n.y,w:n.w,h:n.h,rectRadius:.08,fill:{color:n.f},line:{color:C.line}});addText(s,n.t,n.x+.12,n.y+.2,n.w-.24,.38,17,C.navy,{bold:true,align:'center'});}
+ addText(s,'Attendance 78%, assignment 64 → Fail. Attendance 78%, assignment 70 → Pass.',.8,6.24,11.8,.40,16,C.ink,{align:'center'});}
+ exampleTableSlide(p,'How a tree learns a split: Gini impurity',['Node','Pass','Fail','Gini impurity'],[['Parent','4','4','0.50'],['Child A','3','0','0.00'],['Child B','1','4','0.32']],['Gini = 1 − p(Pass)² − p(Fail)²','Weighted child impurity = 3/8 × 0 + 5/8 × 0.32 = 0.20','Impurity reduction = 0.50 − 0.20 = 0.30']);
  cardsSlide(p,'Why decision trees are intuitive',[
   {title:'Readable logic',body:'The path can often be explained as a sequence of conditions.'},{title:'Mixed variables',body:'Can work with several types of predictors after appropriate preparation.'},{title:'Limitation',body:'A deep tree can memorise training details and overfit.'}
  ]);
+ cardsSlide(p,'Other supervised learning algorithms',[
+ {title:'Random forest',body:'Combines many decision trees and aggregates predictions.'},{title:'Naive Bayes',body:'Uses conditional probabilities with a simplifying independence assumption.'},{title:'Support Vector Machine',body:'Finds a separating boundary with a large margin; kernels can handle non-linear patterns.'},{title:'Neural networks',body:'Learn weighted transformations in layers. Topic 6 develops this concept.'}
+ ]);
+ compareSlide(p,'Choosing a supervised model',{title:'Data and task',points:['Numerical target → regression','Categorical target → classification','Feature scale and data size affect suitability'],accent:C.blue},{title:'Evaluation and constraints',points:['Compare against a simple baseline','Use validation data','Balance performance, interpretability and computation'],accent:C.teal});
  sectionSlide(p,'K-means clustering','K-means groups observations by repeatedly assigning them to nearby centres and updating those centres.');
- processSlide(p,'K-means in four steps',[
+ processSlide(p,'K-means: initialisation and iterative steps',[
   {title:'Choose K',body:'Number of clusters'},{title:'Initial centres',body:'Start with K centres'},{title:'Assign',body:'Place each point with nearest centre'},{title:'Update',body:'Move centres to cluster means'},{title:'Repeat',body:'Continue until stable'}
  ]);
  scatterSlide(p,'Example clustering pattern',[[.1,.15],[.15,.25],[.23,.18],[.28,.3],[.65,.68],[.72,.8],[.78,.7],[.84,.84],[.55,.25],[.62,.32],[.7,.22]],'Clusters can reveal structure, but people must decide whether the groups are meaningful in the real context.',false);
+ exampleTableSlide(p,'K-means: nearest-centre assignment',['Point','Distance to centre 2','Distance to centre 8','Assigned cluster'],[['1','1','7','A'],['2','0','6','A'],['3','1','5','A'],['8','6','0','B'],['9','7','1','B'],['10','8','2','B']],['K = 2; initial centres are 2 and 8.']);
+ bigNumberSlide(p,'K-means: update the centroids',[{label:'Cluster A',value:'2',body:'(1 + 2 + 3)/3'},{label:'Cluster B',value:'9',body:'(8 + 9 + 10)/3'},{label:'Next iteration',value:'Stable',body:'Reassignment does not change groups.'}]);
+ cardsSlide(p,'K-means: strengths and limitations',[
+ {title:'Objective',body:'Minimise squared distances from points to their assigned cluster centre.'},{title:'Sensitive to',body:'Scale, initial centres, outliers and the requested K.'},{title:'Interpretation',body:'A mathematical group is not automatically a meaningful real-world category.'}
+ ]);
+ cardsSlide(p,'Other unsupervised learning techniques',[
+ {title:'Hierarchical clustering',body:'Builds nested groups, often shown as a dendrogram.'},{title:'PCA',body:'Transforms numerical features into fewer components capturing variation. Not clustering.'},{title:'Clustering assessment',body:'Consider cohesion, separation, silhouette coefficient and practical meaning.'}
+ ]);
+ processSlide(p,'Reinforcement learning',[
+ {title:'State',body:'Agent observes its environment'},{title:'Action',body:'Agent chooses an action'},{title:'Reward',body:'Environment returns feedback'},{title:'Policy',body:'Agent learns actions that maximise cumulative reward'}
+ ],'Example: a simulated delivery robot learns efficient routes.');
  cardsSlide(p,'Generalisation, underfitting and overfitting',[
   {title:'Underfitting',body:'Model is too simple to capture important structure.'},{title:'Useful fit',body:'Captures stable patterns that also work on new data.'},{title:'Overfitting',body:'Learns training details too closely and performs poorly on unseen data.'}
  ]);
- lineChartSlide(p,'Training and validation performance',[[.05,.25],[.2,.42],[.35,.56],[.5,.67],[.65,.75],[.8,.8],[.95,.84]],'Training performance may keep improving even after validation performance stops improving.');
+ {const s=p.addSlide('CONTENT');addTitle(s,'Training and validation performance','Illustrative performance as model complexity increases.');
+ const x0=1.25,y0=5.85,w=8.0,h=3.8,xx=x=>x0+x*w,yy=y=>y0-y*h;
+ s.addShape('line',{x:x0,y:y0,w,h:0,line:{color:C.gray,width:1.3}});s.addShape('line',{x:x0,y:y0-h,w:0,h,line:{color:C.gray,width:1.3}});
+ const xs=[0,.17,.34,.51,.68,.85,1],tr=[.35,.50,.65,.78,.88,.94,.98],va=[.31,.45,.61,.75,.79,.68,.58];
+ for(const [ys,col] of [[tr,C.blue],[va,C.teal]]){for(let i=0;i<xs.length-1;i++)s.addShape('line',{x:xx(xs[i]),y:yy(ys[i]),w:xx(xs[i+1])-xx(xs[i]),h:yy(ys[i+1])-yy(ys[i]),line:{color:col,width:3}});for(let i=0;i<xs.length;i++)s.addShape('ellipse',{x:xx(xs[i])-.06,y:yy(ys[i])-.06,w:.12,h:.12,fill:{color:col},line:{color:col}});}
+ addText(s,'Performance',.7,1.82,2.3,.32,13,C.gray);addText(s,'Model complexity',3.75,6.08,3.2,.3,15,C.gray,{align:'center'});addText(s,'● Training',9.7,2.3,2.9,.4,20,C.blue,{bold:true});addText(s,'● Validation',9.7,2.9,2.9,.4,20,C.teal,{bold:true});addText(s,'Validation peaks before the most complex model. A large gap suggests overfitting.',9.7,3.65,2.9,2.1,18,C.ink);}
+ cardsSlide(p,'Model improvement and cross-validation',[
+ {title:'Baseline',body:'Compare a learned model with a simple reference, e.g. mean or majority class.'},{title:'K-fold validation',body:'Train on K−1 folds and validate on the remaining fold; rotate the held-out fold.'},{title:'Control complexity',body:'Pruning, regularisation and more representative data may reduce overfitting.'}
+ ],'The final test set remains independent of tuning.');
  sectionSlide(p,'Evaluation depends on the task','A model is not “good” in the abstract. The evaluation metric should match the prediction problem and the consequences of errors.');
  confusionSlide(p,'Confusion matrix for classification','Classification errors are not all the same; the matrix separates true and false positive/negative outcomes.');
  compareSlide(p,'Precision and recall',{title:'Precision',points:['Of predicted positives, how many were truly positive?','Important when false positives are costly'],accent:C.blue},{title:'Recall',points:['Of true positives, how many did we find?','Important when missing a positive case is costly'],accent:C.teal});
+ exampleTableSlide(p,'Confusion matrix: 100 predictions',['Actual / predicted','Pass','Fail'],[['Pass','40 TP','5 FN'],['Fail','10 FP','45 TN']],['Positive class = Pass. TP and TN are correct; FP and FN are errors.']);
+ bigNumberSlide(p,'Classification metrics: worked calculations',[{label:'Accuracy',value:'85%',body:'(40 + 45)/100'},{label:'Precision',value:'80%',body:'40/(40 + 10)'},{label:'Recall',value:'88.9%',body:'40/(40 + 5)'}]);
+ bigNumberSlide(p,'F1-score and specificity',[{label:'F1-score',value:'84.2%',body:'2 × 40/(80 + 10 + 5)'},{label:'Specificity',value:'81.8%',body:'45/(45 + 10)'}],'Metrics reveal different consequences of classification errors.');
+ compareSlide(p,'Why high accuracy may be misleading',{title:'Imbalanced dataset',points:['95 healthy records','5 diseased records','Predict every record as Healthy'],accent:C.blue},{title:'Evaluation',points:['Accuracy = 95%','Disease recall = 0%','Disease precision undefined: no positive predictions','ROC-AUC summarises discrimination across thresholds'],accent:C.red,fill:C.paleRed});
  cardsSlide(p,'Regression evaluation',[
   {title:'MAE',body:'Average absolute difference between predicted and true values. Easy to interpret in the original units.'},{title:'Residuals',body:'Individual prediction errors can reveal systematic problems.'},{title:'Context',body:'An acceptable error depends on the application and decision consequences.'}
  ]);
+ exampleTableSlide(p,'Regression metrics: worked example',['Actual','Predicted','Absolute error','Squared error'],[['60','58','2','4'],['70','73','3','9'],['80','76','4','16']],['MAE = 3 marks; MSE = 29/3 ≈ 9.67 marks²','RMSE ≈ 3.11 marks; R² = 1 − 29/200 = 0.855']);
+ cardsSlide(p,'Evaluating clusters',[
+ {title:'Cohesion',body:'How close are points within their own cluster?'},{title:'Separation',body:'How distinct are neighbouring clusters?'},{title:'Silhouette',body:'s = (b − a)/max(a,b). Range −1 to 1; higher generally means better separation in the chosen representation.'}
+ ],'Cluster validity is also a question of domain meaning.');
+ sectionSlide(p,'A complete Machine Learning project','Synthetic student marks: from a question to an independently evaluated prediction model.');
+ exampleTableSlide(p,'Project: training and validation data',['Subset','Study hours','Observed score'],[['Train','2, 4, 6, 8, 10','43, 51, 59, 67, 75'],['Validation','3, 9','49, 70'],['Test','5, 7, 11','56, 65, 78']],['Target: final marks. Feature: study hours.','All records are fictional; keep test data independent.']);
+ compareSlide(p,'Project: compare candidate models',{title:'Linear regression',points:['Learned model: ŷ = 35 + 4x','Validation predictions: 47, 71','Validation MAE = (2 + 1)/2 = 1.5'],accent:C.teal},{title:'Mean baseline',points:['Training mean = 59','Validation predictions: 59, 59','Validation MAE = (10 + 11)/2 = 10.5'],accent:C.blue},'Select linear regression using validation, not the test set.');
+ exampleTableSlide(p,'Project: final test evaluation',['Study hours','Actual','Predicted','Absolute error'],[['5','56','55','1'],['7','65','63','2'],['11','78','79','1']],['Test MAE = (1 + 2 + 1)/3 ≈ 1.33 marks','11 hours is beyond the training range: extrapolation requires caution.']);
+ cardsSlide(p,'Project interpretation and deployment',[
+ {title:'Evidence',body:'The model outperforms the mean baseline on this small validation sample.'},{title:'Limits',body:'Synthetic, very small data; no causal conclusions or deployment guarantee.'},{title:'Next steps',body:'Collect representative data, verify performance and fairness, monitor data drift.'}
+ ]);
+ bulletSlide(p,'Optional Python implementation',['Fit LinearRegression on training features and targets.','Compare validation MAE with DummyRegressor(strategy="mean").','Use the selected model to predict the untouched test set.','Report test MAE and interpret errors; full code is in the notes.']);
  compareSlide(p,'Model performance is not the whole project',{title:'Technical questions',points:['Does the model generalise?','Are metrics appropriate?','Is performance stable?'],accent:C.blue},{title:'Human questions',points:['Is the target meaningful?','Are the data representative?','Are errors acceptable and fair?','How will outputs be used?'],accent:C.teal});
  takeawaySlide(p,'Topic 5 key ideas',['Machine Learning learns patterns from data rather than relying only on explicitly written rules.','Features are inputs; targets are outcomes to be predicted.','Train, validation and test data serve different purposes.','Overfitting is strong training performance with weak generalisation.','Evaluation metrics must match the task and the consequences of errors.']);
  return p;

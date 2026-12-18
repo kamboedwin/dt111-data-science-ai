@@ -37,24 +37,3 @@ ulation',points:['Full group of interest','Example: all first-year students at M
  return p;
 }
 
-function topic5(){
- const p=deckBase('Topic 5 - Introduction to Machine Learning');
- titleSlide(p,5,'Introduction to Machine Learning','Supervised and unsupervised learning, model training and evaluation');
- bulletSlide(p,'Learning outcomes',['Explain where Machine Learning fits within AI.','Distinguish features, targets and common ML task types.','Describe training, validation, testing and generalisation.','Explain decision trees and K-means at an introductory level.','Interpret accuracy, precision, recall and simple regression error.']);
- compareSlide(p,'Programming with explicit rules and learning from examples',{title:'Traditional rule-based program',points:['Developer writes the rules','Data + rules → output','Works well when rules are explicit and stable'],accent:C.blue},{title:'Machine Learning',points:['Algorithm learns patterns from examples','Training data → model','Useful when rules are difficult to specify directly'],accent:C.teal});
- cardsSlide(p,'Features and target',[
-  {title:'Features',body:'Input variables used by the model, such as attendance, coursework and study hours.'},{title:'Target',body:'The outcome the model should predict, such as final score or pass/fail.'},{title:'Example row',body:'Attendance 92%, coursework 78, study hours 8 → final score 82.'}
- ]);
- cardsSlide(p,'Supervised and unsupervised learning',[
-  {title:'Supervised learning',body:'Training examples include known targets. Used for regression and classification.'},{title:'Unsupervised learning',body:'No target labels are supplied. The algorithm searches for structure such as clusters.'}
- ]);
- cardsSlide(p,'Three common Machine Learning tasks',[
-  {title:'Regression',body:'Predict a number. Example: final score.'},{title:'Classification',body:'Predict a category. Example: Pass/Fail.'},{title:'Clustering',body:'Discover groups without predefined labels. Example: study profiles.'}
- ]);
- exampleTableSlide(p,'One dataset, different ML tasks',['Attendance','Coursework','Study hours','Final score','Pass label'],[['92','78','8','82','Pass'],['55','45','3','48','Fail'],['80','72','6','76','Pass'],['61','58','4','59','Pass']],['Regression target: final score.','Classification target: pass label.','Clustering can use the feature columns without a target.']);
- processSlide(p,'What happens during training',[
-  {title:'Examples',body:'Input features and targets'},{title:'Model',body:'Makes initial predictions'},{title:'Error',body:'Compare predictions with truth'},{title:'Update',body:'Adjust parameters or structure'},{title:'Repeat',body:'Reduce useful error patterns'}
- ]);
- processSlide(p,'Train, validation and test data',[
-  {title:'Training set',body:'Used to learn the model'},{title:'Validation set',body:'Used to tune choices and compare versions'},{title:'Test set',body:'Held back for final evaluation on unseen data'}
- ],'Keeping evaluation data separate provides a more honest estimate of general
