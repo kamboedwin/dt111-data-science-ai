@@ -767,7 +767,7 @@
           <div>
             <span class="eyebrow">Topic 5</span>
             <h1>Introduction to Machine Learning</h1>
-            <p>Supervised vs unsupervised learning · Linear regression · Decision trees · K-means clustering · Model evaluation and validation</p>
+            <p>Learning paradigms · Model training · Regression · Classification · Clustering · Evaluation and validation</p>
           </div>
           <button class="btn primary" id="presentationBtn5">▶ Presentation Mode</button>
         </div>
@@ -780,7 +780,7 @@
             <li>differentiate regression, classification and clustering tasks;</li>
             <li>explain the basic ideas behind linear regression, decision trees and K-means clustering;</li>
             <li>describe the purpose of training, validation and test data;</li>
-            <li>explain generalisation, overfitting and underfitting at an introductory level.</li>
+            <li>explain generalisation, overfitting and underfitting;</li><li>distinguish algorithms, models, parameters, hyperparameters and inference;</li><li>explain loss, optimisation and data leakage;</li><li>calculate and interpret basic classification and regression metrics;</li><li>complete a simple model-development workflow with independent evaluation.</li>
           </ul>
         </article>
 
@@ -807,13 +807,13 @@
 
             <div class="ml-lab-grid">
               <div class="ml-lab-card">
-                <h3>1. Supervised or unsupervised?</h3>
+                <h3>1. Learning paradigms</h3>
                 <label><strong>Scenario</strong>
                   <select id="mlScenario" class="select">
                     <option value="score">Predict a student's final score from study data</option>
                     <option value="spam">Predict whether an email is spam using labelled examples</option>
                     <option value="groups">Group farmers into similar production profiles without labels</option>
-                    <option value="customers">Group customers by transaction behaviour without predefined segments</option>
+                    <option value="customers">Group customers by transaction behaviour without predefined segments</option><option value="robot">A robot learns routes from rewards and penalties</option><option value="images">Train using a few labelled images and many unlabelled images</option><option value="words">Predict a missing word using surrounding text</option>
                   </select>
                 </label>
                 <div id="mlScenarioAnswer" class="demo-output"></div>
@@ -827,7 +827,7 @@
                 <label><strong>Assignment score: <span id="treeAssignmentValue">64</span></strong>
                   <input type="range" id="treeAssignment" min="40" max="100" value="64">
                 </label>
-                <div class="tree-result" id="treeResult"></div>
+                <div class="tree-result" id="treeResult"></div><details><summary><strong>How a tree learns a split</strong></summary><p>Eight fictional observations: attendance 50 F, 55 F, 60 P, 65 F, 70 F, 75 P, 85 P, 90 P (P = Pass; F = Fail). Compare candidate thresholds using Gini impurity.</p><label>Attendance threshold (%) <select class="select" id="mlTreeSplit"><option>57.5</option><option>67.5</option><option selected>72.5</option><option>80</option></select></label><div id="mlTreeSplitResult" class="demo-output"></div></details>
               </div>
             </div>
 
@@ -843,7 +843,7 @@
                   </select>
                 </label>
               </div>
-              <div class="svg-chart wide" id="kmeansChart"></div>
+              <label><strong>Assignment / update step: <span id="kmeansPhaseLabel">0</span></strong><input type="range" id="kmeansPhase" min="0" max="24" value="0"></label><div class="dataset-links"><button class="btn secondary" type="button" id="kmeansReset">Reset centres</button><button class="btn primary" type="button" id="kmeansNext">Next step</button><button class="btn secondary" type="button" id="kmeansFinish">Show final grouping</button></div><div class="svg-chart wide" id="kmeansChart"></div>
               <div class="demo-output" id="kmeansMessage"></div>
             </div>
 
@@ -861,6 +861,36 @@
               </div>
               <div class="demo-output" id="splitMessage"></div>
               <div class="dataset-links"><a class="btn secondary link-btn" href="datasets/topic5_machine_learning_student_data.csv" download>Download Topic 5 CSV</a></div>
+            </div>
+
+            <div class="ml-lab-card">
+              <h3>5. K-Nearest Neighbours classification</h3>
+              <p>Nine labelled synthetic observations. Distance is calculated from attendance and assignment marks; the nearest K labels vote on the prediction.</p>
+              <div class="ml-lab-grid">
+                <div><label>Attendance: <strong id="mlKnnXValue">69</strong>%<input id="mlKnnX" type="range" min="40" max="100" value="69"></label><label>Assignment: <strong id="mlKnnYValue">65</strong><input id="mlKnnY" type="range" min="35" max="100" value="65"></label><label>Number of neighbours <select class="select" id="mlKnnK"><option>1</option><option selected>3</option><option>5</option></select></label><div class="demo-output" id="mlKnnResult"></div></div>
+                <div id="mlKnnChart" class="svg-chart"></div>
+              </div>
+            </div>
+            <div class="ml-lab-card">
+              <h3>6. Confusion matrix and evaluation metrics</h3>
+              <p>Positive class = Pass. Change the counts to explore how different errors affect the metrics.</p>
+              <div class="ml-lab-grid">
+              <label>True positives (TP) <input id="mlTP" type="number" min="0" step="1" value="40" style="width:100%;padding:.6rem"></label>
+              <label>False negatives (FN) <input id="mlFN" type="number" min="0" step="1" value="5" style="width:100%;padding:.6rem"></label>
+              <label>False positives (FP) <input id="mlFP" type="number" min="0" step="1" value="10" style="width:100%;padding:.6rem"></label>
+              <label>True negatives (TN) <input id="mlTN" type="number" min="0" step="1" value="45" style="width:100%;padding:.6rem"></label>
+              </div><div id="mlMetricsResult" class="eda-stat-grid" aria-live="polite"></div><button id="mlMetricReset" class="btn secondary" type="button">Reset example</button>
+            </div>
+            <div class="ml-lab-card">
+              <h3>7. End-to-end prediction project</h3>
+              <p>Predict final marks from study hours. All ten records are fictional. Models learn only from the training set; model selection uses validation.</p>
+              <div class="eda-stat-grid"><div class="eda-stat"><span>5</span><small>Training records</small></div><div class="eda-stat"><span>2</span><small>Validation records</small></div><div class="eda-stat"><span>3</span><small>Test records</small></div></div>
+              <p><strong>Training:</strong> (2,43), (4,51), (6,59), (8,67), (10,75). <strong>Validation:</strong> (3,49), (9,70). Each pair is (hours, marks).</p>
+              <p id="mlProjectValidation" class="demo-output"></p>
+              <label>Model selected after validation <select id="mlProjectModel" class="select"><option value="linear">Linear regression</option><option value="mean">Mean baseline</option></select></label>
+              <div class="dataset-links"><button id="mlProjectTest" class="btn primary" type="button">Evaluate on held-out test records</button><button id="mlProjectReset" class="btn secondary" type="button">Reset demonstration</button></div>
+              <div class="demo-output" id="mlProjectOutput" aria-live="polite">The final evaluation is hidden until a model is selected and evaluated.</div>
+              <p>The notes contain the full worked calculations and an optional Python implementation.</p>
             </div>
           </article>
         </div>
@@ -889,6 +919,10 @@
             <label><input type="radio" name="t5qc4" value="b"> To estimate how the trained model performs on unseen examples</label>
             <label><input type="radio" name="t5qc4" value="c"> To guarantee 100% accuracy</label>
             <button class="btn secondary check-btn">Check answer</button><div class="feedback"></div></article>
+<article class="card quick-check" data-answer="b"><h3>Quick Check 5</h3><p>What is the fitted model in linear regression?</p><label><input type="radio" name="t5qc5" value="a"> The collected dataset</label><label><input type="radio" name="t5qc5" value="b"> The learned equation</label><label><input type="radio" name="t5qc5" value="c"> The test data</label><button class="btn secondary check-btn">Check answer</button><div class="feedback"></div></article>
+<article class="card quick-check" data-answer="c"><h3>Quick Check 6</h3><p>What is a hyperparameter?</p><label><input type="radio" name="t5qc6" value="a"> The learned regression intercept</label><label><input type="radio" name="t5qc6" value="b"> An actual class label</label><label><input type="radio" name="t5qc6" value="c"> Maximum tree depth selected before fitting</label><button class="btn secondary check-btn">Check answer</button><div class="feedback"></div></article>
+<article class="card quick-check" data-answer="a"><h3>Quick Check 7</h3><p>Which practice prevents data leakage?</p><label><input type="radio" name="t5qc7" value="a"> Fit scaling on training data only</label><label><input type="radio" name="t5qc7" value="b"> Use final marks to predict future pass/fail</label><label><input type="radio" name="t5qc7" value="c"> Choose the model after viewing test results</label><button class="btn secondary check-btn">Check answer</button><div class="feedback"></div></article>
+<article class="card quick-check" data-answer="b"><h3>Quick Check 8</h3><p>TP=40 and FP=10. What is precision?</p><label><input type="radio" name="t5qc8" value="a"> 85%</label><label><input type="radio" name="t5qc8" value="b"> 80%</label><label><input type="radio" name="t5qc8" value="c"> 88.9%</label><button class="btn secondary check-btn">Check answer</button><div class="feedback"></div></article>
         </div>
 
         <div class="tab-panel" id="t5review">
@@ -917,7 +951,7 @@
               <li>Decision trees make predictions by following a sequence of simple feature-based questions.</li>
               <li>K-means groups similar observations into K clusters.</li>
               <li>Models should be evaluated on unseen data to assess generalisation.</li>
-              <li>Overfitting and underfitting are two ways a model can fail to generalise well.</li>
+              <li>Overfitting and underfitting are two ways a model can fail to generalise well.</li><li>A learning algorithm fits a model; inference applies that model to new data.</li><li>Loss, optimisation, parameters and hyperparameters explain important aspects of model development.</li><li>Data leakage undermines independent evaluation; fit preprocessing on training data only.</li><li>Accuracy, precision, recall, F1-score and regression error metrics answer different evaluation questions.</li>
             </ul>
             <div class="next-actions"><button class="btn primary" data-go="quiz5">Take Topic 5 Quiz</button><button class="btn secondary" data-go="assignment5">View Assignment 5</button></div>
           </article>
@@ -1621,7 +1655,7 @@
       </section>
 
       <section class="view" id="quiz5">
-        <div class="page-head"><div><span class="eyebrow">Assessment</span><h1>Topic 5 Quiz</h1><p>10 questions · Instant feedback · Saved on this device</p></div></div>
+        <div class="page-head"><div><span class="eyebrow">Assessment</span><h1>Topic 5 Quiz</h1><p>25 questions · Instant feedback · Saved on this device</p></div></div>
         <form id="quizForm5" class="quiz-form"><div id="quizQuestions5"></div><button type="submit" class="btn primary large">Submit Quiz</button></form>
         <div id="quizResult5" class="quiz-result hidden"></div>
       </section>

@@ -813,6 +813,22 @@ const quiz5 = [
   {q:"What is overfitting?",options:["The model is too simple to learn any pattern","The model learns training details too closely and performs poorly on new data","The model has no training data","The model always predicts the mean"],a:1,e:"Overfitting occurs when performance on training data is much better than performance on unseen data."},
   {q:"What is underfitting?",options:["The model is too simple to capture important patterns","The model memorises every training record","The test data are too large","The model has many clusters"],a:0,e:"Underfitting occurs when the model is too simple to capture important patterns even in training data."},
   {q:"What does generalisation mean?",options:["Performing well on new data not used for training","Memorising every training example","Using only one feature","Always using an 80/20 split"],a:0,e:"Generalisation is the ability to perform well on unseen examples."}
+,
+{"q":"What is the trained model in a fitted linear regression problem?","options":["The procedure for collecting data","The fitted equation with learned coefficients","The test dataset","The software installation"],"a":1,"e":"The fitted equation (with learned intercept and slope) is the trained model; the learning algorithm estimates these coefficients."},
+{"q":"Which is a hyperparameter?","options":["The actual examination score","The fitted regression slope","The maximum depth of a decision tree","The predicted mark"],"a":2,"e":"Maximum tree depth is a setting selected before fitting or through validation."},
+{"q":"What distinguishes reinforcement learning?","options":["It learns from interaction and rewards","It always uses class labels","It cannot learn a policy","It only fits straight lines"],"a":0,"e":"An agent interacts with its environment and learns actions that aim to maximise cumulative reward."},
+{"q":"What is inference?","options":["Selecting the target column","Applying the trained model to a new input","Collecting all training labels","Changing the test data"],"a":1,"e":"Inference applies a fitted model to a new observation."},
+{"q":"Actual marks are 60 and 70; predictions are 50 and 65. What is MSE?","options":["7.5","15","125","62.5"],"a":3,"e":"MSE = (10² + 5²)/2 = 62.5 marks²."},
+{"q":"A model has equation ŷ = 35 + 4x. What is the prediction when x=7?","options":["39","63","70","28"],"a":1,"e":"35 + 4 × 7 = 63 marks."},
+{"q":"Which algorithm commonly converts an estimated probability into a class using a threshold?","options":["K-means","PCA","Logistic regression","Linear regression only"],"a":2,"e":"Logistic regression commonly estimates class probabilities, which may be converted into labels with a threshold."},
+{"q":"A KNN classifier with K=3 finds nearest labels Pass, Fail, Pass. What is the prediction?","options":["Pass","Fail","No label is possible","The average numerical score"],"a":0,"e":"The majority of the three neighbours have the label Pass."},
+{"q":"A node has four Pass and four Fail records. What is its Gini impurity?","options":["0","1","0.25","0.5"],"a":3,"e":"Gini = 1 − (4/8)² − (4/8)² = 0.5."},
+{"q":"For the cluster {8,9,10}, what is the updated one-dimensional K-means centre?","options":["8","9","10","27"],"a":1,"e":"The centre is the mean: (8 + 9 + 10)/3 = 9."},
+{"q":"Which example is data leakage?","options":["Fitting scaling on the training set only","Using study hours to predict future marks","Using final examination marks as an input to predict pass/fail before the exam","Keeping test data separate"],"a":2,"e":"Final examination marks would not be available at the intended prediction time and directly reveal the target."},
+{"q":"TP=40, FP=10, FN=5, TN=45. What is precision?","options":["80%","85%","88.9%","40%"],"a":0,"e":"Precision = TP/(TP + FP) = 40/50 = 80%."},
+{"q":"A disease classifier predicts Healthy for every record; 5 of 100 records are actually Diseased. What is disease recall?","options":["95%","5%","100%","0%"],"a":3,"e":"Disease is the positive class: TP=0 and FN=5, so recall is 0%. Accuracy alone would conceal the failure."},
+{"q":"Actual scores are 60,70,80 and predictions are 58,73,76. What is MAE?","options":["9.67","3","29","3.11"],"a":1,"e":"MAE = (2 + 3 + 4)/3 = 3 marks."},
+{"q":"Which is the correct role of validation data?","options":["Use them as the final independent test after repeatedly tuning on them","Guarantee perfect generalisation","Compare models and select hyperparameters before the independent test","Replace the training data"],"a":2,"e":"Validation supports model selection and tuning; the final test set is held back."}
 ];
 
 function renderQuiz5(){
@@ -837,6 +853,7 @@ if(quizForm5) quizForm5.addEventListener("submit",(e)=>{
     review.push({ok:val===item.a,item});
   });
   localStorage.setItem("dt111_topic5_quiz_score",String(score));
+  localStorage.setItem("dt111_topic5_quiz_total",String(quiz5.length));
   const pct=Math.round(score/quiz5.length*100);
   const result=document.getElementById("quizResult5");
   result.classList.remove("hidden");
@@ -859,7 +876,10 @@ const mlScenarioInfo={
   score:`<strong>Supervised learning — regression.</strong> Historical examples contain input features and a known numerical target: final score.`,
   spam:`<strong>Supervised learning — classification.</strong> The training examples already say which emails are spam and which are not.`,
   groups:`<strong>Unsupervised learning — clustering.</strong> No target group labels are supplied; the goal is to discover similar production profiles.`,
-  customers:`<strong>Unsupervised learning — clustering.</strong> The algorithm looks for customer groups without predefined segment labels.`
+  customers:`<strong>Unsupervised learning — clustering.</strong> The algorithm looks for customer groups without predefined segment labels.`,
+  robot:`<strong>Reinforcement learning.</strong> A simulated agent learns a policy through interaction and rewards.`,
+  images:`<strong>Semi-supervised learning.</strong> A small labelled image dataset is combined with a larger unlabelled dataset.`,
+  words:`<strong>Self-supervised learning.</strong> The learning target is constructed from the text itself.`
 };
 function renderMlScenario(){if(mlScenario&&mlScenarioAnswer) mlScenarioAnswer.innerHTML=mlScenarioInfo[mlScenario.value];}
 if(mlScenario){mlScenario.addEventListener("change",renderMlScenario);renderMlScenario();}
@@ -923,21 +943,32 @@ function renderKMeans(){
   const el=document.getElementById("kmeansChart");
   const sel=document.getElementById("kmeansK");
   if(!el||!sel) return;
-  const k=Number(sel.value),res=runKMeans(kmeansPoints,k);
+  const k=Number(sel.value),phase=Number(document.getElementById("kmeansPhase")?.value||0),res=kmeansPhaseResult(kmeansPoints,k,phase);
   const W=900,H=340,left=55,bottom=42,top=20,right=20,plotW=W-left-right,plotH=H-top-bottom;
   const sx=x=>left+(x-1.5)/(9-1.5)*plotW;
   const sy=y=>top+(7.8-y)/(7.8-1.5)*plotH;
   let body=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="K-means clustering explorer">`;
   body+=`<line x1="${left}" y1="${H-bottom}" x2="${W-right}" y2="${H-bottom}" stroke="#718096"/><line x1="${left}" y1="${top}" x2="${left}" y2="${H-bottom}" stroke="#718096"/>`;
-  kmeansPoints.forEach((p,i)=>body+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="7" fill="${clusterColours[res.assigns[i]]}" opacity=".88"><title>Point ${i+1}, cluster ${res.assigns[i]+1}</title></circle>`);
+  kmeansPoints.forEach((p,i)=>body+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="7" fill="${res.assigns[i]<0?"#94a3b8":clusterColours[res.assigns[i]]}" opacity=".88"><title>Point ${i+1}, ${res.assigns[i]<0?"not yet assigned":"cluster "+(res.assigns[i]+1)}</title></circle>`);
   res.centres.forEach((c,i)=>body+=`<g transform="translate(${sx(c[0])},${sy(c[1])})"><line x1="-10" y1="0" x2="10" y2="0" stroke="${clusterColours[i]}" stroke-width="4"/><line x1="0" y1="-10" x2="0" y2="10" stroke="${clusterColours[i]}" stroke-width="4"/></g>`);
   body+=`<text x="${W/2}" y="${H-7}" text-anchor="middle" font-size="12" fill="#667085">Feature 1</text><text x="16" y="${H/2}" text-anchor="middle" font-size="12" fill="#667085" transform="rotate(-90 16 ${H/2})">Feature 2</text></svg>`;
   el.innerHTML=body;
   const counts=Array.from({length:k},(_,ci)=>res.assigns.filter(a=>a===ci).length);
-  document.getElementById("kmeansMessage").innerHTML=`K = <strong>${k}</strong>. Cluster sizes: ${counts.map((n,i)=>`C${i+1}=${n}`).join(", ")}. Notice how changing K changes the grouping even though the data points themselves do not change.`;
+  document.getElementById("kmeansMessage").innerHTML=`<strong>${phase===0?"Initial centres selected":phase%2===1?"Iteration "+Math.ceil(phase/2)+": assign points to the nearest centre":"Iteration "+Math.ceil(phase/2)+": update each centre to the mean"}</strong><br>K = ${k}. ${phase===0?"Points are not yet assigned.":`Cluster sizes: ${counts.map((n,i)=>`C${i+1}=${n}`).join(", ")}.`} Centres: ${res.centres.map((v,i)=>`C${i+1}=(${v.map(n=>n.toFixed(2)).join(", ")})`).join("; ")}. ${res.stable?"The centre positions have stabilised.":""}`;
+  const phaseLabel=document.getElementById("kmeansPhaseLabel"); if(phaseLabel)phaseLabel.textContent=String(phase);
 }
-const kmeansK=document.getElementById("kmeansK");
-if(kmeansK){kmeansK.addEventListener("change",renderKMeans);renderKMeans();}
+function kmeansPhaseResult(points,k,phase){
+  const seedIndices=k===2?[1,11]:k===3?[1,6,12]:[1,6,12,16];
+  let centres=seedIndices.slice(0,k).map(i=>[...points[i]]),assigns=points.map(()=>-1),stable=false;
+  for(let s=1;s<=phase;s++){
+    if(s%2===1){assigns=points.map(p=>centres.reduce((best,c,i)=>{const d=(p[0]-c[0])**2+(p[1]-c[1])**2;return d<best.d?{i,d}:best;},{i:0,d:Infinity}).i);}
+    else{const next=centres.map((c,i)=>{const group=points.filter((p,j)=>assigns[j]===i);return group.length?[group.reduce((v,p)=>v+p[0],0)/group.length,group.reduce((v,p)=>v+p[1],0)/group.length]:c;});stable=next.every((c,i)=>c.every((v,j)=>Math.abs(v-centres[i][j])<1e-9));centres=next;}
+  }
+  return {assigns,centres,stable};
+}
+const kmeansK=document.getElementById("kmeansK"),kmeansPhase=document.getElementById("kmeansPhase");
+if(kmeansK){kmeansK.addEventListener("change",()=>{if(kmeansPhase)kmeansPhase.value="0";renderKMeans();});renderKMeans();}
+if(kmeansPhase){kmeansPhase.addEventListener("input",renderKMeans);document.getElementById("kmeansNext")?.addEventListener("click",()=>{kmeansPhase.value=String(Math.min(24,Number(kmeansPhase.value)+1));renderKMeans();});document.getElementById("kmeansReset")?.addEventListener("click",()=>{kmeansPhase.value="0";renderKMeans();});document.getElementById("kmeansFinish")?.addEventListener("click",()=>{kmeansPhase.value="24";renderKMeans();});}
 
 // Train/test split explorer using the Topic 5 regression-style data
 const splitData=[
@@ -973,11 +1004,50 @@ function renderSplitExplorer(){
   document.getElementById("testCount").textContent=test.length;
   document.getElementById("trainMAE").textContent=trMae.toFixed(1);
   document.getElementById("testMAE").textContent=test.length?teMae.toFixed(1):"–";
-  document.getElementById("splitMessage").innerHTML=`With a <strong>${pct}/${100-pct}</strong> split, the model learns from ${train.length} examples and is evaluated on ${test.length} unseen examples. This single teaching split is illustrative; real validation should consider dataset size, representativeness and repeated/cross-validation strategies when appropriate.`;
+  document.getElementById("splitMessage").innerHTML=`With a <strong>${pct}/${100-pct}</strong> split, the model learns from ${train.length} examples and is evaluated on ${test.length} unseen examples. Fitted model: predicted score = ${model.intercept.toFixed(2)} + ${model.slope.toFixed(2)} × study hours. This single teaching split is illustrative; real validation should consider dataset size, representativeness and repeated/cross-validation strategies when appropriate.`;
 }
 const splitSlider=document.getElementById("splitSlider");
 if(splitSlider){splitSlider.addEventListener("input",renderSplitExplorer);renderSplitExplorer();}
 
+
+
+/* Topic 5 degree-level interactive practicals */
+(function(){
+  const by=id=>document.getElementById(id);
+  const num=id=>Number(by(id).value);
+  const metrics=()=>{
+    const count=id=>Math.max(0,Math.floor(Number(by(id).value)||0));
+    const tp=count("mlTP"),tn=count("mlTN"),fp=count("mlFP"),fn=count("mlFN"),total=tp+tn+fp+fn;
+    const pct=(x,y)=>y?(100*x/y).toFixed(1)+"%":"Undefined";
+    const rows=[["Accuracy",pct(tp+tn,total),"(TP + TN) / total"],["Precision",pct(tp,tp+fp),"TP / (TP + FP)"],["Recall",pct(tp,tp+fn),"TP / (TP + FN)"],["F1-score",pct(2*tp,2*tp+fp+fn),"2TP / (2TP + FP + FN)"],["Specificity",pct(tn,tn+fp),"TN / (TN + FP)"]];
+    by("mlMetricsResult").innerHTML=rows.map(([name,value,formula])=>'<div class="eda-stat"><span>'+value+'</span><small>'+name+' · '+formula+'</small></div>').join("");
+  };
+  if(by("mlTP")){["mlTP","mlTN","mlFP","mlFN"].forEach(id=>by(id).addEventListener("input",metrics));by("mlMetricReset").addEventListener("click",()=>{[40,45,10,5].forEach((n,i)=>by(["mlTP","mlTN","mlFP","mlFN"][i]).value=n);metrics();});metrics();}
+  const pts=[{x:45,y:40,l:"Fail"},{x:51,y:49,l:"Fail"},{x:57,y:53,l:"Fail"},{x:65,y:60,l:"Fail"},{x:68,y:74,l:"Pass"},{x:74,y:66,l:"Pass"},{x:82,y:82,l:"Pass"},{x:90,y:87,l:"Pass"},{x:95,y:79,l:"Pass"}];
+  function knn(){
+    const x=num("mlKnnX"),y=num("mlKnnY"),k=num("mlKnnK");
+    const nearest=pts.map(p=>({...p,d:Math.hypot(x-p.x,y-p.y)})).sort((a,b)=>a.d-b.d).slice(0,k);
+    const pass=nearest.filter(p=>p.l==="Pass").length,fail=k-pass,pred=pass>fail?"Pass":"Fail";
+    by("mlKnnXValue").textContent=x;by("mlKnnYValue").textContent=y;
+    const X=v=>45+(v-40)/60*530,Y=v=>258-(v-35)/65*225;
+    const lines=nearest.map(p=>'<line x1="'+X(x)+'" y1="'+Y(y)+'" x2="'+X(p.x)+'" y2="'+Y(p.y)+'" stroke="#64748b" stroke-dasharray="5 4" stroke-width="2"/>').join("");
+    const dots=pts.map(p=>'<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="7" fill="'+(p.l==="Pass"?"#15803d":"#d97706")+'"><title>'+p.l+': '+p.x+', '+p.y+'</title></circle>').join("");
+    by("mlKnnChart").innerHTML='<svg viewBox="0 0 610 300" width="100%" role="img" aria-label="K nearest neighbours classification plot"><path d="M45 33 V258 H575" stroke="#64748b" fill="none" stroke-width="2"/>'+lines+dots+'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="9" fill="#2563eb" stroke="#fff" stroke-width="2"/><text x="310" y="290" text-anchor="middle" fill="#64748b">Attendance (%)</text><text x="20" y="146" transform="rotate(-90 20 146)" text-anchor="middle" fill="#64748b">Assignment marks</text></svg>';
+    by("mlKnnResult").innerHTML='<strong>Prediction: '+pred+'</strong> · '+pass+' Pass, '+fail+' Fail. Green = Pass; orange = Fail; blue = new student. The nearest distances are '+nearest.map(p=>p.d.toFixed(2)).join(", ")+'. Both features use comparable numeric scales in this example.';
+  }
+  if(by("mlKnnX")){["mlKnnX","mlKnnY","mlKnnK"].forEach(id=>by(id).addEventListener("input",knn));knn();}
+  const treeRows=[{x:50,y:0},{x:55,y:0},{x:60,y:1},{x:65,y:0},{x:70,y:0},{x:75,y:1},{x:85,y:1},{x:90,y:1}];
+  const gini=rows=>{if(!rows.length)return 0;const p=rows.reduce((a,b)=>a+b.y,0)/rows.length;return 1-p*p-(1-p)*(1-p);};
+  function treeSplit(){const t=num("mlTreeSplit"),left=treeRows.filter(r=>r.x<t),right=treeRows.filter(r=>r.x>=t);const child=(left.length*gini(left)+right.length*gini(right))/treeRows.length;const desc=rs=>rs.filter(r=>r.y===1).length+" Pass, "+rs.filter(r=>r.y===0).length+" Fail";by("mlTreeSplitResult").innerHTML='<strong>Attendance &lt; '+t+'%:</strong> '+desc(left)+'; <strong>attendance ≥ '+t+'%:</strong> '+desc(right)+'. Parent Gini = 0.50; weighted child impurity = '+child.toFixed(3)+'; impurity reduction = '+(.5-child).toFixed(3)+'. A learning algorithm compares candidate splits to maximise impurity reduction.';}
+  if(by("mlTreeSplit")){by("mlTreeSplit").addEventListener("change",treeSplit);treeSplit();}
+  if(by("mlProjectModel")){
+    const train=[{x:2,y:43},{x:4,y:51},{x:6,y:59},{x:8,y:67},{x:10,y:75}],validation=[{x:3,y:49},{x:9,y:70}],test=[{x:5,y:56},{x:7,y:65},{x:11,y:78}];
+    const models={linear:fitLine(train),mean:{slope:0,intercept:train.reduce((s,d)=>s+d.y,0)/train.length}};
+    by("mlProjectValidation").innerHTML='Linear regression validation MAE: <strong>'+mae(validation,models.linear).toFixed(2)+'</strong> marks. Mean baseline validation MAE: <strong>'+mae(validation,models.mean).toFixed(2)+'</strong> marks.';
+    by("mlProjectTest").addEventListener("click",()=>{const key=by("mlProjectModel").value,m=models[key],pred=test.map(d=>m.intercept+m.slope*d.x);by("mlProjectOutput").innerHTML='<strong>Final test results ('+(key==="linear"?"linear regression":"mean baseline")+')</strong><br>Predictions: '+pred.map(v=>v.toFixed(1)).join(", ")+'; observed: 56, 65, 78.<br>Test MAE = '+mae(test,m).toFixed(2)+' marks. The test set is now revealed. In real projects, do not tune model choices using this result.';by("mlProjectModel").disabled=true;by("mlProjectTest").disabled=true;});
+    by("mlProjectReset").addEventListener("click",()=>{by("mlProjectModel").disabled=false;by("mlProjectTest").disabled=false;by("mlProjectOutput").textContent="Teaching reset: the test outcome is hidden again, but a real independent test cannot be made unseen by resetting a screen.";});
+  }
+})();
 
 const quiz6 = [
   {q:"Which statement best describes Artificial Intelligence?",options:["Only systems that use neural networks","A broad field covering reasoning, search, learning, perception and other intelligent tasks","Only physical robots","A synonym for spreadsheets"],a:1,e:"AI is a broad field that includes multiple approaches such as search, logic, planning and Machine Learning."},
@@ -1488,7 +1558,7 @@ function renderProgress(){
   const q5t=document.getElementById("quiz5ProgressText"), q5b=document.getElementById("quiz5ProgressBar");
   const a5t=document.getElementById("assignment5ProgressText"), a5b=document.getElementById("assignment5ProgressBar");
   if(t5t){t5t.textContent=topic5?"Completed":"Not completed";t5b.style.width=topic5?"100%":"0%";}
-  if(q5t){q5t.textContent=score5===null?"Not attempted":`${score5}/10`;q5b.style.width=score5===null?"0%":`${Number(score5)*10}%`;}
+  if(q5t){const total5=Number(localStorage.getItem("dt111_topic5_quiz_total")||10);q5t.textContent=score5===null?"Not attempted":`${score5}/${total5}`;q5b.style.width=score5===null?"0%":`${Math.min(100,Number(score5)/total5*100)}%`;}
   if(a5t){a5t.textContent=assignment5?"Completed":"Not completed";a5b.style.width=assignment5?"100%":"0%";}
 
   const topic6=localStorage.getItem("dt111_topic6_complete")==="1";
